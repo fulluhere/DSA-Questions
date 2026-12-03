@@ -1,45 +1,51 @@
+
 class Solution {
 public:
-    int res = 0;
 
-    void DFS(TreeNode* root, unordered_map<int,int>& mp) {
+    int ans = 0;
+    int k[10] = {0};
 
-        if(root == nullptr) {
+    void DFS(TreeNode* root) {
+
+        if(root == NULL) {
             return;
         }
 
-        mp[root->val]++;
+        // Step 1: Add current node's value
+        k[root->val]++;
 
-        if(root->left == nullptr && root->right == nullptr) {
+        // Step 2: Check whether current node is a leaf
+        if(root->left == NULL && root->right == NULL) {
 
-            int cnt = 0;
+            // Step 3: Count odd frequencies
+            int d = 0;
 
-            for(auto it : mp) {
-                if(it.second % 2 != 0) {
-                    cnt++;
+            for(int i = 1; i <= 9; i++) {
+                if(k[i] % 2 != 0) {
+                    d++;
                 }
             }
 
-            if(cnt <= 1) {
-                res++;
+            // Step 4: Check palindrome condition
+            if(d <= 1) {
+                ans++;
             }
         }
 
-        DFS(root->left, mp);
-        DFS(root->right, mp);
+        // Step 5: Visit left subtree
+        DFS(root->left);
 
-        // Backtracking
-        mp[root->val]--;
+        // Step 6: Visit right subtree
+        DFS(root->right);
+
+        // Step 7: Backtracking
+        k[root->val]--;
     }
 
     int pseudoPalindromicPaths(TreeNode* root) {
 
-        res = 0;
+        DFS(root);
 
-        unordered_map<int,int> mp;
-
-        DFS(root, mp);
-
-        return res;
+        return ans;
     }
 };
