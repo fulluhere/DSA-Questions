@@ -13,22 +13,40 @@ class Solution {
 public:
 
 
-    pair<int, int> solve(TreeNode* root){
+    unordered_map<TreeNode*, vector<int>>dp;
+
+    void solve(TreeNode* root){
         if(root == NULL){
-            return {0, 0};
+            return;
         }
 
-        pair<int, int>left = solve(root->left);
-        pair<int, int>right = solve(root->right);
+        solve(root->left);
+        solve(root->right);
 
-        int rob = root->val + left.second + right.second;
-        int notRob = max(left.first, left.second) + max(right.first, right.second);
+        int notRob = 0;
+        int rob = root->val;
 
-        return {rob, notRob};
+
+        if(root->left != NULL){
+            notRob += max(dp[root->left][0], dp[root->left][1]);
+            rob += dp[root->left][0];
+        }
+
+        if(root->right != NULL){
+            notRob += max(dp[root->right][0], dp[root->right][1]);
+            rob += dp[root->right][0];
+        }
+
+        dp[root] = {notRob, rob};
     }
+    
     int rob(TreeNode* root) {
-        pair<int, int>ans = solve(root);
+        solve(root);
 
-        return max(ans.first, ans.second);
+        if(root ==NULL){
+            return 0;
+        }
+
+        return max(dp[root][0], dp[root][1]);
     }
 };
