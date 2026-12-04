@@ -11,20 +11,29 @@
  */
 class Solution {
 public:
+
     int ans = INT_MIN;
-    int solve(TreeNode* head){
-        if(head == nullptr){
+
+    int solve(TreeNode* root){
+        if(root == NULL){
             return 0;
         }
-        int left = max(0, solve(head->left));
-        int right = max(0, solve(head->right)); 
-        
-        ans = max(ans, head->val + left + right);
-        return head->val +  max(left , right);
 
+        int left = solve(root->left);
+        int right = solve(root->right);
+
+        left = max(0, left);
+        right = max(0, right);
+
+        int cur = root->val + left + right;
+        ans = max(ans, cur);
+
+        return root->val + max(left, right);
+        
     }
     int maxPathSum(TreeNode* root) {
         solve(root);
+
         return ans;
     }
 };
