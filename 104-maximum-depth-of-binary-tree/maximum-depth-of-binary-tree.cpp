@@ -11,27 +11,17 @@
  */
 class Solution {
 public:
-    int ans = INT_MIN;
-    void solve(TreeNode* head, int len){
-        if(head->left==NULL && head->right == NULL){
-            ans = max(ans, len);
-            return;
+    int solve(TreeNode* root){
+        if(root==nullptr){
+            return 0;
         }
-        
-        if(head->left!=NULL)   
-           solve(head->left, len+1);
-        if(head->right!=NULL)
-           solve(head->right, len+1);
 
+        int left = 1+ solve(root->left);
+        int right = 1+solve(root->right);
+
+        return max(left, right);
     }
-
     int maxDepth(TreeNode* root) {
-        if(root == nullptr)
-            return 0;
-        solve(root, 1);
-
-        if(ans == INT_MIN)
-            return 0;
-        return ans;
+        return solve(root);
     }
 };
