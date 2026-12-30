@@ -1,74 +1,49 @@
 class Solution {
 public:
-    int minimumDistance(string word) {
+    int dp[301][7][7][7][7];
 
-        int n = word.size();
+    pair<int, int> getpair(int ch) {
+        int x = ch / 6;
+        int y = ch % 6;
 
-        vector<vector<int>> dp(n, vector<int>(27, 1e9));
+        return {x, y};
+    }
 
-        unordered_map<char, pair<int, int>> mp;
+    int getCost(int x1, int y1, int x2, int y2) {
+        if(x1 == -1 || x2 == -1) return 0;
 
-        mp['A'] = {0, 0};
-        mp['B'] = {0, 1};
-        mp['C'] = {0, 2};
-        mp['D'] = {0, 3};
-        mp['E'] = {0, 4};
-        mp['F'] = {0, 5};
+        return abs(x1-x2) + abs(y1-y2);
+    }
 
-        mp['G'] = {1, 0};
-        mp['H'] = {1, 1};
-        mp['I'] = {1, 2};
-        mp['J'] = {1, 3};
-        mp['K'] = {1, 4};
-        mp['L'] = {1, 5};
+    int solve(int idx, string &word, int x1, int y1, int x2, int y2) {
 
-        mp['M'] = {2, 0};
-        mp['N'] = {2, 1};
-        mp['O'] = {2, 2};
-        mp['P'] = {2, 3};
-        mp['Q'] = {2, 4};
-        mp['R'] = {2, 5};
-
-        mp['S'] = {3, 0};
-        mp['T'] = {3, 1};
-        mp['U'] = {3, 2};
-        mp['V'] = {3, 3};
-        mp['W'] = {3, 4};
-        mp['X'] = {3, 5};
-
-        mp['Y'] = {4, 0};
-        mp['Z'] = {4, 1};
-        dp[0][26] = 0;
-
-        for(int i = 1; i < n; i++) {
-
-            int prev = word[i-1] - 'A';
-            int curr = word[i] - 'A';
-
-            int cost1 = abs(mp[word[i-1]].first - mp[word[i]].first)
-                      + abs(mp[word[i-1]].second - mp[word[i]].second);
-
-            for(int j = 0; j <= 26; j++) {
-
-                if(dp[i-1][j] == 1e9) continue;
-
-                // Same finger types current character
-                dp[i][j] = min(dp[i][j],
-                               dp[i-1][j] + cost1);
-
-                // Other finger types current character
-                int cost2 = 0;
-
-                if(j != 26) {
-                    cost2 = abs(mp['A'+j].first - mp[word[i]].first)
-                          + abs(mp['A'+j].second - mp[word[i]].second);
-                }
-
-                dp[i][prev] = min(dp[i][prev],
-                                  dp[i-1][j] + cost2);
-            }
+        if(idx == word.size()) {
+            return 0;
         }
 
-        return *min_element(dp[n-1].begin(), dp[n-1].end());
+        int &ans = dp[idx][x1+1][y1+1][x2+1][y2+1];
+
+        if(ans != -1) {
+            return ans;
+        }
+
+        auto [x, y] = getpair(word[idx]-'A');
+
+        // Finger 1 types current character
+        int op1 = getCost(x, y, x1, y1) +
+                  solve(idx+1, word, x, y, x2, y2);
+
+        // Finger 2 types current character
+        int op2 = getCost(x, y, x2, y2) +
+                  solve(idx+1, word, x1, y1, x, y);
+
+        return ans = min(op1, op2);
+    }
+
+    int minimumDistance(string word) {
+
+        memset(dp, -1, sizeof(dp));
+
+        return solve(0, word, -1, -1, -1, -1);
     }
 };
