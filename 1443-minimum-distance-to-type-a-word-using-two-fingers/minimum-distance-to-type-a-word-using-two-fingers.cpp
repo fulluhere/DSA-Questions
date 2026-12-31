@@ -1,6 +1,7 @@
+
 class Solution {
 public:
-    int dp[301][7][7][7][7];
+    int dp[301][27][27];
 
     pair<int, int> getpair(int ch) {
         int x = ch / 6;
@@ -9,41 +10,41 @@ public:
         return {x, y};
     }
 
-    int getCost(int x1, int y1, int x2, int y2) {
-        if(x1 == -1 || x2 == -1) return 0;
+    int getCost(int x1, int y1, int f) {
+        if(f == 26) return 0;
 
-        return abs(x1-x2) + abs(y1-y2);
+        auto [x, y] = getpair(f);
+        return abs(x1-x) + abs(y1-y);
     }
 
-    int solve(int idx, string &word, int x1, int y1, int x2, int y2) {
+    int solve(int idx, string &word, int f1, int f2) {
 
         if(idx == word.size()) {
             return 0;
         }
 
-        int &ans = dp[idx][x1+1][y1+1][x2+1][y2+1];
-
-        if(ans != -1) {
-            return ans;
+        if(dp[idx][f1][f2] != -1) {
+            return dp[idx][f1][f2];
         }
 
         auto [x, y] = getpair(word[idx]-'A');
+        int f = x*6 + y;
 
         // Finger 1 types current character
-        int op1 = getCost(x, y, x1, y1) +
-                  solve(idx+1, word, x, y, x2, y2);
+        int op1 = getCost(x, y, f1) +
+                  solve(idx+1, word, f, f2);
 
         // Finger 2 types current character
-        int op2 = getCost(x, y, x2, y2) +
-                  solve(idx+1, word, x1, y1, x, y);
+        int op2 = getCost(x, y, f2) +
+                  solve(idx+1, word, f1, f);
 
-        return ans = min(op1, op2);
+        return dp[idx][f1][f2] = min(op1, op2);
     }
 
     int minimumDistance(string word) {
 
         memset(dp, -1, sizeof(dp));
 
-        return solve(0, word, -1, -1, -1, -1);
+        return solve(0, word, 26, 26);
     }
 };
